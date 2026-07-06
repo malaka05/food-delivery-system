@@ -27,7 +27,7 @@ export const useRealtimeOrder = (orderId: string | undefined, initialStatus: Ord
         if (messages[newStatus]) {
           toast(`📱 WhatsApp Message`, { description: messages[newStatus], duration: 5000, icon: '💬' });
         }
-        if (newStatus === 'out_for_delivery') setRiderLocation({ lat: 40.713, lng: -74.008 });
+        if (newStatus === 'out_for_delivery') setRiderLocation({ lat: 6.9274, lng: 79.8617 });
       } else {
         clearInterval(interval);
       }

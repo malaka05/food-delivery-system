@@ -93,6 +93,19 @@ export const updateUserProfile = async (data: { name?: string; phone?: string; a
   return handleResponse(res);
 };
 
+export const uploadAvatar = async (formData: FormData): Promise<User> => {
+  const token = getToken();
+  const res = await fetch(`${API_URL}/users/me/avatar`, {
+    method: 'POST',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+  return handleResponse(res);
+};
+
+
 export const createShop = async (data: Partial<Shop>): Promise<Shop> => {
   const res = await fetch(`${API_URL}/shops`, {
     method: 'POST',
@@ -236,6 +249,14 @@ export const updateOrderStatus = async (
     method: 'PUT',
     headers: authHeaders(),
     body: JSON.stringify({ status }),
+  });
+  return handleResponse(res);
+};
+
+export const assignRider = async (orderId: string): Promise<Order> => {
+  const res = await fetch(`${API_URL}/orders/${orderId}/assign-rider`, {
+    method: 'PUT',
+    headers: authHeaders(),
   });
   return handleResponse(res);
 };

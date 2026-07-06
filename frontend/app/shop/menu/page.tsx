@@ -129,7 +129,7 @@ function MenuContent() {
       data.append('category', formData.category);
       data.append('availability', formData.availability.toString());
       data.append('shopId', myShop.id);
-      
+
       if (imageFile) {
         data.append('image', imageFile);
       } else if (!editingFood) {
@@ -173,9 +173,9 @@ function MenuContent() {
             <h1 className="text-2xl font-bold text-slate-900" style={{ fontFamily: 'Outfit, sans-serif' }}>Menu Management</h1>
             <p className="text-slate-500">{myShop ? `Managing menu for ${myShop.shopName}` : 'Manage your food items and availability.'}</p>
           </div>
-          <button 
+          <button
             onClick={() => openModal()}
-            className="text-white px-4 py-2.5 rounded-xl font-semibold flex items-center hover:opacity-90 transition-opacity" 
+            className="text-white px-4 py-2.5 rounded-xl font-semibold flex items-center hover:opacity-90 transition-opacity"
             style={{ backgroundColor: '#ff4d0a' }}
           >
             <Plus size={18} className="mr-2" /> Add New Item
@@ -243,7 +243,7 @@ function MenuContent() {
                         <td className="p-4">
                           <span className="text-xs font-medium px-2 py-1 bg-slate-100 text-slate-600 rounded-full">{food.category}</span>
                         </td>
-                        <td className="p-4 font-bold text-slate-900">${food.price.toFixed(2)}</td>
+                        <td className="p-4 font-bold text-slate-900">Rs. {food.price.toFixed(2)}</td>
                         <td className="p-4">
                           <button onClick={() => toggleAvailability(food.id)}
                             className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
@@ -273,12 +273,12 @@ function MenuContent() {
         <AnimatePresence>
           {isModalOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="fixed inset-0 bg-black/40 backdrop-blur-sm"
                 onClick={() => setIsModalOpen(false)}
               />
-              <motion.div 
+              <motion.div
                 initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
                 className="bg-white rounded-2xl shadow-xl border border-slate-100 w-full max-w-lg relative z-10 overflow-hidden"
               >
@@ -294,27 +294,27 @@ function MenuContent() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="col-span-2">
                       <label className="block text-sm font-medium text-slate-700">Food Name</label>
-                      <input type="text" required value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[#ff4d0a] focus:ring-[#ff4d0a] sm:text-sm" />
+                      <input type="text" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[#ff4d0a] focus:ring-[#ff4d0a] sm:text-sm" />
                     </div>
                     <div className="col-span-2">
                       <label className="block text-sm font-medium text-slate-700">Description</label>
-                      <textarea required value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} rows={2} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[#ff4d0a] focus:ring-[#ff4d0a] sm:text-sm" />
+                      <textarea required value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} rows={2} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[#ff4d0a] focus:ring-[#ff4d0a] sm:text-sm" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-slate-700">Price ($)</label>
-                      <input type="number" step="0.01" required value={formData.price} onChange={(e) => setFormData({...formData, price: parseFloat(e.target.value) || 0})} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[#ff4d0a] focus:ring-[#ff4d0a] sm:text-sm" />
+                      <label className="block text-sm font-medium text-slate-700">Price (Rs.)</label>
+                      <input type="number" step="0.01" required value={formData.price} onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[#ff4d0a] focus:ring-[#ff4d0a] sm:text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-slate-700">Category</label>
-                      <input type="text" required value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value})} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[#ff4d0a] focus:ring-[#ff4d0a] sm:text-sm" placeholder="e.g. Main Course, Sides" />
+                      <input type="text" required value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-[#ff4d0a] focus:ring-[#ff4d0a] sm:text-sm" placeholder="e.g. Main Course, Sides" />
                     </div>
                     <div className="col-span-2">
                       <label className="block text-sm font-medium text-slate-700 mb-2">Item Image</label>
-                      <input 
-                        type="file" 
+                      <input
+                        type="file"
                         accept="image/*"
-                        className="hidden" 
-                        ref={fileInputRef} 
+                        className="hidden"
+                        ref={fileInputRef}
                         onChange={handleImageChange}
                       />
                       {imagePreview ? (
@@ -326,7 +326,7 @@ function MenuContent() {
                           </div>
                         </div>
                       ) : (
-                        <div 
+                        <div
                           onClick={() => fileInputRef.current?.click()}
                           className="h-40 w-full rounded-xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center cursor-pointer hover:bg-slate-50 hover:border-[#ff4d0a] transition-colors"
                         >

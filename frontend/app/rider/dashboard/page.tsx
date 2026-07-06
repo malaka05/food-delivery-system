@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { MapPin, Clock, DollarSign, Package } from 'lucide-react';
 import { Order } from '@/types';
-import { getAvailableDeliveries } from '@/lib/api';
+import { getAvailableDeliveries, assignRider } from '@/lib/api';
 import { Layout } from '@/components/Layout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 
@@ -13,13 +13,22 @@ function RiderDashboardContent() {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
+  const handleAcceptDelivery = async (orderId: string) => {
+    try {
+      await assignRider(orderId);
+      router.push(`/rider/active?orderId=${orderId}`);
+    } catch (error) {
+      console.error('Failed to assign rider:', error);
+    }
+  };
+
   useEffect(() => {
     getAvailableDeliveries().then(setDeliveries).catch(console.error).finally(() => setIsLoading(false));
   }, []);
 
   const stats = [
     { label: "Today's Deliveries", value: '12', icon: Package, color: '#3b82f6', bg: '#eff6ff' },
-    { label: 'Earnings', value: '$84.50', icon: DollarSign, color: '#10b981', bg: '#ecfdf5' },
+    { label: 'Earnings', value: 'Rs. 84.50', icon: DollarSign, color: '#10b981', bg: '#ecfdf5' },
     { label: 'Active Time', value: '4h 32m', icon: Clock, color: '#8b5cf6', bg: '#f5f3ff' },
   ];
 
@@ -32,13 +41,15 @@ function RiderDashboardContent() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {stats.map((stat, i) => { const Icon = stat.icon; return (
-            <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: stat.bg, color: stat.color }}><Icon size={24} /></div>
-              <h3 className="text-slate-500 text-sm font-medium mb-1">{stat.label}</h3>
-              <div className="text-2xl font-bold text-slate-900">{stat.value}</div>
-            </motion.div>
-          ); })}
+          {stats.map((stat, i) => {
+            const Icon = stat.icon; return (
+              <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: stat.bg, color: stat.color }}><Icon size={24} /></div>
+                <h3 className="text-slate-500 text-sm font-medium mb-1">{stat.label}</h3>
+                <div className="text-2xl font-bold text-slate-900">{stat.value}</div>
+              </motion.div>
+            );
+          })}
         </div>
 
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-8 flex items-start">
@@ -68,8 +79,15 @@ function RiderDashboardContent() {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center mb-2">
-                        <h3 className="font-bold text-slate-900 mr-3">Order #{delivery.id.slice(-6)}</h3>
-                        <span className="text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wider" style={{ backgroundColor: '#fff4ed', color: '#c72402' }}>Ready for Pickup</span>
+                        <h3 className="font-bold text-slate-900 mr-3">Order #{delivery.id.slice(-6).toUpperCase()}</h3>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wider"
+                          style={{
+                            backgroundColor: delivery.orderStatus === 'ready' ? '#d1fae5' : '#fff4ed',
+                            color: delivery.orderStatus === 'ready' ? '#065f46' : '#c72402'
+                          }}
+                        >
+                          {delivery.orderStatus === 'ready' ? 'Ready for Pickup' : 'Assign Pending'}
+                        </span>
                       </div>
                       <div className="space-y-2 text-sm text-slate-600">
                         <div className="flex items-center"><MapPin size={16} className="mr-2 text-slate-400" /><span className="font-medium">Deliver to:</span><span className="ml-2">{delivery.customerLocation?.address}</span></div>
@@ -78,10 +96,10 @@ function RiderDashboardContent() {
                     </div>
                     <div className="flex flex-col items-end gap-3">
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-slate-900">${(delivery.totalAmount * 0.15).toFixed(2)}</div>
+                        <div className="text-2xl font-bold text-slate-900">Rs. {(delivery.totalAmount * 0.15).toFixed(2)}</div>
                         <div className="text-xs text-slate-500">Estimated earnings</div>
                       </div>
-                      <button onClick={() => router.push('/rider/active')} className="text-white px-6 py-2.5 rounded-xl font-semibold hover:opacity-90 transition-opacity" style={{ backgroundColor: '#ff4d0a' }}>Accept Delivery</button>
+                      <button onClick={() => handleAcceptDelivery(delivery.id)} className="text-white px-6 py-2.5 rounded-xl font-semibold hover:opacity-90 transition-opacity" style={{ backgroundColor: '#ff4d0a' }}>Accept Delivery</button>
                     </div>
                   </div>
                 </motion.div>

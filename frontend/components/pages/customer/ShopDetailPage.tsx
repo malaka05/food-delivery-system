@@ -91,7 +91,7 @@ export function ShopDetailPage() {
                   <div className="flex-1">
                     <h3 className="font-bold text-slate-900 text-lg mb-1">{food.name}</h3>
                     <p className="text-slate-500 text-sm line-clamp-2 mb-2">{food.description}</p>
-                    <div className="font-bold text-slate-900">${food.price.toFixed(2)}</div>
+                    <div className="font-bold text-slate-900">Rs. {food.price.toFixed(2)}</div>
                   </div>
                   <div className="w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-slate-100">
                     <img src={getImageUrl(food.image)} alt={food.name} className="w-full h-full object-cover" />

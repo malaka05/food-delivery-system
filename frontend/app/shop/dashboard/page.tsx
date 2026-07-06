@@ -69,7 +69,7 @@ function ShopDashboardContent() {
   const activeOrders = orders.filter((o) => ['placed', 'accepted', 'preparing', 'ready'].includes(o.orderStatus)).length;
 
   const stats = [
-    { label: "Today's Revenue", value: `$${totalRevenue.toFixed(2)}`, icon: DollarSign, color: '#10b981', bg: '#ecfdf5' },
+    { label: "Today's Revenue", value: `Rs. ${totalRevenue.toFixed(2)}`, icon: DollarSign, color: '#10b981', bg: '#ecfdf5' },
     { label: 'Total Orders', value: orders.length.toString(), icon: ShoppingBag, color: '#ff4d0a', bg: '#fff4ed' },
     { label: 'Active Orders', value: activeOrders.toString(), icon: Clock, color: '#3b82f6', bg: '#eff6ff' },
     { label: 'Growth', value: '+12.5%', icon: TrendingUp, color: '#8b5cf6', bg: '#f5f3ff' },
@@ -117,15 +117,17 @@ function ShopDashboardContent() {
           <p className="text-slate-500">Welcome back! Here&apos;s what&apos;s happening today.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {stats.map((stat, i) => { const Icon = stat.icon; return (
-            <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: stat.bg, color: stat.color }}><Icon size={24} /></div>
-              </div>
-              <h3 className="text-slate-500 text-sm font-medium mb-1">{stat.label}</h3>
-              <div className="text-2xl font-bold text-slate-900">{stat.value}</div>
-            </motion.div>
-          ); })}
+          {stats.map((stat, i) => {
+            const Icon = stat.icon; return (
+              <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: stat.bg, color: stat.color }}><Icon size={24} /></div>
+                </div>
+                <h3 className="text-slate-500 text-sm font-medium mb-1">{stat.label}</h3>
+                <div className="text-2xl font-bold text-slate-900">{stat.value}</div>
+              </motion.div>
+            );
+          })}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
@@ -158,7 +160,7 @@ function ShopDashboardContent() {
                     <p className="text-xs text-slate-500">{order.items.length} items</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-slate-900 text-sm">${order.totalAmount.toFixed(2)}</p>
+                    <p className="font-bold text-slate-900 text-sm">Rs. {order.totalAmount.toFixed(2)}</p>
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full" style={{ backgroundColor: order.orderStatus === 'delivered' ? '#d1fae5' : order.orderStatus === 'placed' ? '#fef9c3' : '#dbeafe', color: order.orderStatus === 'delivered' ? '#065f46' : order.orderStatus === 'placed' ? '#854d0e' : '#1e40af' }}>
                       {order.orderStatus.replace(/_/g, ' ')}
                     </span>

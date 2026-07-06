@@ -24,7 +24,7 @@ const seedDB = async () => {
 
     // Create Users
     const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash('password123', salt);
+    const hashedPassword = await bcrypt.hash('12345678', salt);
 
     const users = await User.insertMany([
       {
@@ -36,11 +36,32 @@ const seedDB = async () => {
         avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
       },
       {
-        name: 'Burger Joint Owner',
-        email: 'owner@burgerjoint.com',
+        name: 'Mahi',
+        email: 'vjdmahi@gmail.com',
+        password: hashedPassword,
+        role: 'customer',
+        phone: '0768054356',
+      },
+      {
+        name: 'AFC Owner',
+        email: 'afc@shop.com',
         password: hashedPassword,
         role: 'shop',
         phone: '+1987654321',
+      },
+      {
+        name: 'Mr.Chai Owner',
+        email: 'chai@shop.com',
+        password: hashedPassword,
+        role: 'shop',
+        phone: '+1987654322',
+      },
+      {
+        name: 'Food Champ Owner',
+        email: 'foodchamp@shop.com',
+        password: hashedPassword,
+        role: 'shop',
+        phone: '+1987654323',
       },
       {
         name: 'Sam Rider',
@@ -52,7 +73,7 @@ const seedDB = async () => {
       },
       {
         name: 'Admin User',
-        email: 'admin@foodgo.com',
+        email: 'admin@gmail.com',
         password: hashedPassword,
         role: 'admin',
         phone: '+1000000000',
@@ -60,126 +81,137 @@ const seedDB = async () => {
     ]);
     console.log('👤 Created users');
 
-    const [customer, shopOwner, rider, admin] = users;
+    const [customer, mahiCustomer, afcOwner, chaiOwner, foodChampOwner, rider, admin] = users;
 
     // Create Shops
     const shops = await Shop.insertMany([
       {
-        ownerId: shopOwner._id,
-        shopName: 'The Burger Joint',
-        description: 'Premium handcrafted burgers and loaded fries.',
-        location: { lat: 40.7128, lng: -74.006, address: '123 Burger St, NY' },
-        image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80',
+        ownerId: afcOwner._id,
+        shopName: 'AFC',
+        description: 'Authentic Fried Chicken, chicken burgers, and crispy drumsticks.',
+        location: { lat: 6.9275, lng: 79.8615, address: '123 Galle Road, Colombo' },
+        image: '/uploads/afc.jpg',
+        status: 'open',
+        rating: 4.7,
+        deliveryTime: '15-30 min',
+        tags: ['Chicken', 'Burgers', 'Fast Food'],
+      },
+      {
+        ownerId: chaiOwner._id,
+        shopName: 'Mr.Chai',
+        description: 'Traditional hot brewed kadak chai, snacks, and rolls.',
+        location: { lat: 6.9285, lng: 79.8625, address: '456 Tea Avenue, Colombo' },
+        image: '/uploads/chai.jpg',
+        status: 'open',
+        rating: 4.9,
+        deliveryTime: '10-25 min',
+        tags: ['Chai', 'Tea', 'Snacks', 'Cafe'],
+      },
+      {
+        ownerId: foodChampOwner._id,
+        shopName: 'Food Champ',
+        description: 'Gourmet meal combos, local specials, and thick shakes.',
+        location: { lat: 6.9265, lng: 79.8605, address: '789 Food Court, Colombo' },
+        image: '/uploads/food_champ.jpg',
         status: 'open',
         rating: 4.8,
         deliveryTime: '20-35 min',
-        tags: ['Burgers', 'American', 'Fast Food'],
-      },
-      {
-        ownerId: shopOwner._id,
-        shopName: 'Sushi Master',
-        description: 'Authentic Japanese sushi and sashimi.',
-        location: { lat: 40.7138, lng: -74.007, address: '456 Roll Ave, NY' },
-        image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=800&q=80',
-        status: 'open',
-        rating: 4.9,
-        deliveryTime: '30-45 min',
-        tags: ['Sushi', 'Japanese', 'Healthy'],
-      },
-      {
-        ownerId: shopOwner._id,
-        shopName: 'Pizza Heaven',
-        description: 'Wood-fired Neapolitan pizzas.',
-        location: { lat: 40.7118, lng: -74.005, address: '789 Slice Blvd, NY' },
-        image: 'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=800&q=80',
-        status: 'open',
-        rating: 4.6,
-        deliveryTime: '25-40 min',
-        tags: ['Pizza', 'Italian'],
+        tags: ['Local', 'Combos', 'Shakes'],
       },
     ]);
     console.log('🏪 Created shops');
 
-    const [burgerShop, sushiShop, pizzaShop] = shops;
+    const [afcShop, mrChaiShop, foodChampShop] = shops;
 
     // Create Foods
     const foods = await Food.insertMany([
       {
-        shopId: burgerShop._id,
-        name: 'Classic Cheeseburger',
-        description: 'Double beef patty, cheddar, lettuce, tomato, house sauce.',
-        price: 12.99,
+        shopId: afcShop._id,
+        name: 'Crispy Fried Chicken',
+        description: '4 pieces of fresh, succulent, crispy golden fried chicken.',
+        price: 9.99,
+        category: 'Chicken',
+        image: 'https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=500&q=80',
+        availability: true,
+      },
+      {
+        shopId: afcShop._id,
+        name: 'AFC Special Chicken Burger',
+        description: 'Fried chicken breast fillet, lettuce, signature mayo in a toasted bun.',
+        price: 6.99,
         category: 'Burgers',
         image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80',
         availability: true,
       },
       {
-        shopId: burgerShop._id,
-        name: 'Truffle Fries',
-        description: 'Crispy fries tossed in truffle oil and parmesan.',
-        price: 6.99,
-        category: 'Sides',
-        image: 'https://images.unsplash.com/photo-1534080564583-6be75777b70a?auto=format&fit=crop&w=500&q=80',
+        shopId: mrChaiShop._id,
+        name: 'Masala Kadak Chai',
+        description: 'Freshly brewed milk tea with cardamom, ginger, and aromatic spices.',
+        price: 1.99,
+        category: 'Tea',
+        image: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=500&q=80',
         availability: true,
       },
       {
-        shopId: sushiShop._id,
-        name: 'Spicy Tuna Roll',
-        description: 'Fresh tuna, spicy mayo, cucumber.',
-        price: 14.5,
-        category: 'Rolls',
-        image: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80',
+        shopId: foodChampShop._id,
+        name: 'Signature Milkshake',
+        description: 'Premium creamy double-thick vanilla and chocolate milkshake.',
+        price: 3.50,
+        category: 'Drinks',
+        image: 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=500&q=80',
         availability: true,
       },
       {
-        shopId: pizzaShop._id,
-        name: 'Margherita Pizza',
-        description: 'San Marzano tomatoes, fresh mozzarella, basil.',
-        price: 16.0,
-        category: 'Pizza',
-        image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=500&q=80',
+        shopId: foodChampShop._id,
+        name: 'Champ Special Rice Basket',
+        description: 'Flavored rice with cooked meat and local herbs.',
+        price: 8.99,
+        category: 'Local',
+        image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=500&q=80',
         availability: true,
       },
     ]);
     console.log('🍔 Created foods');
 
-    const [burger, fries, tuna, pizza] = foods;
+    const [chicken, burger, chai, shake, rice] = foods;
 
     // Create Orders
     await Order.insertMany([
       {
         customerId: customer._id,
-        shopId: burgerShop._id,
+        shopId: afcShop._id,
         riderId: rider._id,
         items: [
-          { foodId: burger._id, name: burger.name, price: burger.price, quantity: 2, image: burger.image },
-          { foodId: fries._id, name: fries.name, price: fries.price, quantity: 1, image: fries.image },
+          { foodId: chicken._id, name: chicken.name, price: chicken.price, quantity: 2, image: chicken.image },
+          { foodId: burger._id, name: burger.name, price: burger.price, quantity: 1, image: burger.image },
         ],
-        totalAmount: 32.97,
+        totalAmount: 26.97,
         paymentStatus: 'paid',
         orderStatus: 'preparing',
-        customerLocation: { lat: 40.715, lng: -74.01, address: '100 Main St, Apt 4B' },
+        customerLocation: { lat: 6.9272, lng: 79.8620, address: '100 Main St, Apt 4B' },
       },
       {
         customerId: customer._id,
-        shopId: sushiShop._id,
+        shopId: mrChaiShop._id,
         items: [
-          { foodId: tuna._id, name: tuna.name, price: tuna.price, quantity: 1, image: tuna.image },
+          { foodId: chai._id, name: chai.name, price: chai.price, quantity: 2, image: chai.image },
         ],
-        totalAmount: 14.5,
+        totalAmount: 3.98,
         paymentStatus: 'paid',
         orderStatus: 'delivered',
-        customerLocation: { lat: 40.715, lng: -74.01, address: '100 Main St, Apt 4B' },
+        customerLocation: { lat: 6.9272, lng: 79.8620, address: '100 Main St, Apt 4B' },
       },
     ]);
     console.log('📦 Created orders');
 
     console.log('\n🎉 Seed completed successfully!');
-    console.log('Demo accounts (all use password: password123):');
-    console.log('  Customer: alex@example.com');
-    console.log('  Shop:     owner@burgerjoint.com');
-    console.log('  Rider:    sam@rider.com');
-    console.log('  Admin:    admin@foodgo.com');
+    console.log('Demo accounts (all use password: 12345678):');
+    console.log('  Customer:   alex@example.com (or vjdmahi@gmail.com)');
+    console.log('  Shop AFC:   afc@shop.com');
+    console.log('  Shop Chai:  chai@shop.com');
+    console.log('  Shop Champ: foodchamp@shop.com');
+    console.log('  Rider:      sam@rider.com');
+    console.log('  Admin:      admin@gmail.com');
 
     process.exit(0);
   } catch (error) {

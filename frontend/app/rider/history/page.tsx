@@ -26,13 +26,13 @@ function DeliveryHistoryContent() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-orange-100 text-sm font-medium mb-1">Total Earnings (Last 7 Days)</p>
-              <h2 className="text-4xl font-bold">${totalEarnings.toFixed(2)}</h2>
+              <h2 className="text-4xl font-bold">Rs. {totalEarnings.toFixed(2)}</h2>
             </div>
             <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center"><DollarSign size={32} /></div>
           </div>
           <div className="mt-4 pt-4 border-t border-orange-400 flex items-center justify-between text-sm">
             <span className="text-orange-100">{mockHistory.length} deliveries completed</span>
-            <span className="font-bold">${(totalEarnings / mockHistory.length).toFixed(2)} avg per delivery</span>
+            <span className="font-bold">Rs. {(totalEarnings / mockHistory.length).toFixed(2)} avg per delivery</span>
           </div>
         </div>
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -59,7 +59,7 @@ function DeliveryHistoryContent() {
                     <td className="p-4 text-sm text-slate-600">{delivery.date}</td>
                     <td className="p-4"><div className="flex items-center text-sm text-slate-600"><MapPin size={14} className="mr-2 text-slate-400" />{delivery.address}</div></td>
                     <td className="p-4"><div className="flex items-center text-sm text-slate-600"><Clock size={14} className="mr-2 text-slate-400" />{delivery.duration}</div></td>
-                    <td className="p-4 text-right font-bold text-emerald-600">+${delivery.earnings.toFixed(2)}</td>
+                    <td className="p-4 text-right font-bold text-emerald-600">+Rs. {delivery.earnings.toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -9,13 +9,13 @@ import { Layout } from '@/components/Layout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 
 const STATUS_COLORS: Record<OrderStatus, { bg: string; text: string; label: string }> = {
-  placed:           { bg: '#fef9c3', text: '#854d0e', label: 'Order Placed' },
-  accepted:         { bg: '#dbeafe', text: '#1e40af', label: 'Accepted' },
-  preparing:        { bg: '#ede9fe', text: '#5b21b6', label: 'Preparing' },
-  ready:            { bg: '#d1fae5', text: '#065f46', label: 'Ready' },
+  placed: { bg: '#fef9c3', text: '#854d0e', label: 'Order Placed' },
+  accepted: { bg: '#dbeafe', text: '#1e40af', label: 'Accepted' },
+  preparing: { bg: '#ede9fe', text: '#5b21b6', label: 'Preparing' },
+  ready: { bg: '#d1fae5', text: '#065f46', label: 'Ready' },
   out_for_delivery: { bg: '#fff4ed', text: '#c72402', label: 'Out for Delivery' },
-  delivered:        { bg: '#dcfce7', text: '#166534', label: 'Delivered' },
-  cancelled:        { bg: '#fee2e2', text: '#991b1b', label: 'Cancelled' },
+  delivered: { bg: '#dcfce7', text: '#166534', label: 'Delivered' },
+  cancelled: { bg: '#fee2e2', text: '#991b1b', label: 'Cancelled' },
 };
 
 function OrdersContent() {
@@ -102,7 +102,7 @@ function OrdersContent() {
 
                     {/* Right: total + CTA */}
                     <div className="flex flex-col items-end gap-2 shrink-0">
-                      <span className="text-xl font-bold text-slate-900">${order.totalAmount.toFixed(2)}</span>
+                      <span className="text-xl font-bold text-slate-900">Rs. {order.totalAmount.toFixed(2)}</span>
                       {isActive ? (
                         <Link
                           href={`/order/${order.id}`}

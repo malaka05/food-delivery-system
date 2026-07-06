@@ -37,10 +37,6 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   }, [items, shop]);
 
   const addItem = (food: Food, newShop: Shop) => {
-    if (shop && shop.id !== newShop.id && items.length > 0) {
-      toast.error('You can only order from one shop at a time. Clear your cart first.');
-      return;
-    }
     if (!shop || items.length === 0) setShop(newShop);
     setItems((prev) => {
       const existing = prev.find((item) => item.id === food.id);

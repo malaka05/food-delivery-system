@@ -5,41 +5,69 @@ import { User, Mail, Phone, MapPin, Camera, Save, LogOut, Loader2 } from 'lucide
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { updateUserProfile } from '@/lib/api';
+import { updateUserProfile, uploadAvatar } from '@/lib/api';
 import { Layout } from '@/components/Layout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 
 const ROLE_COLORS: Record<string, string> = {
   customer: 'bg-blue-100 text-blue-800',
-  shop:     'bg-orange-100 text-orange-800',
-  rider:    'bg-purple-100 text-purple-800',
-  admin:    'bg-slate-700 text-white',
+  shop: 'bg-orange-100 text-orange-800',
+  rider: 'bg-purple-100 text-purple-800',
+  admin: 'bg-slate-700 text-white',
 };
 
 function ProfileContent() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
   const [form, setForm] = useState({
-    name:    user?.name    ?? '',
-    phone:   user?.phone   ?? '',
+    name: user?.name ?? '',
+    phone: user?.phone ?? '',
     address: user?.address ?? '',
   });
 
   if (!user) return null;
 
-  const [isSaving, setIsSaving] = useState(false);
-
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await updateUserProfile({ name: form.name, phone: form.phone, address: form.address });
+      const updatedUser = await updateUserProfile({ name: form.name, phone: form.phone, address: form.address });
+      updateUser(updatedUser);
       toast.success('Profile updated successfully!');
       setIsEditing(false);
     } catch {
       toast.error('Failed to update profile. Make sure the backend is running.');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    setIsUploading(true);
+    try {
+      const updatedUser = await uploadAvatar(formData);
+      updateUser(updatedUser);
+      toast.success('Profile picture updated successfully!');
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Failed to upload profile picture');
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -50,21 +78,51 @@ function ProfileContent() {
 
   const initials = user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
 
+  const getAvatarUrl = (avatar: string) => {
+    if (!avatar) return '';
+    if (avatar.startsWith('http')) return avatar;
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL
+      ? process.env.NEXT_PUBLIC_API_URL.replace('/api', '')
+      : 'http://localhost:5000';
+    return `${baseUrl}${avatar}`;
+  };
+
   return (
     <div className="flex-1 py-10" style={{ backgroundColor: '#f8fafc' }}>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        {/* Hidden file input */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          className="hidden"
+          accept="image/*"
+          onChange={handleAvatarChange}
+        />
 
         {/* Avatar card */}
         <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}
           className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 flex flex-col sm:flex-row items-center gap-6">
           <div className="relative">
-            <div className="w-24 h-24 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-lg"
+            <div className="w-24 h-24 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-lg relative overflow-hidden"
               style={{ background: 'linear-gradient(135deg, #ff4d0a 0%, #c72402 100%)' }}>
-              {user.avatar
-                ? <img src={user.avatar} alt={user.name} className="w-24 h-24 rounded-full object-cover" />
-                : initials}
+              {isUploading ? (
+                <Loader2 size={32} className="animate-spin text-white" />
+              ) : user.avatar ? (
+                <img
+                  src={getAvatarUrl(user.avatar)}
+                  alt={user.name}
+                  className="w-24 h-24 rounded-full object-cover"
+                />
+              ) : (
+                initials
+              )}
             </div>
-            <button className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full shadow flex items-center justify-center border border-slate-200 hover:bg-slate-50 transition-colors">
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full shadow flex items-center justify-center border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               <Camera size={14} className="text-slate-500" />
             </button>
           </div>

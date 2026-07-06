@@ -1,6 +1,7 @@
 const express = require('express');
 const User = require('../models/User');
 const { protect, authorizeRoles } = require('../middleware/auth');
+const upload = require('../middleware/upload');
 
 const router = express.Router();
 
@@ -48,6 +49,30 @@ router.put('/me', protect, async (req, res) => {
       { name, phone, address, avatar },
       { new: true }
     ).select('-password');
+    const obj = user.toObject();
+    obj.id = obj._id.toString();
+    res.json(obj);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// @route   POST /api/users/me/avatar
+// @desc    Upload user avatar
+// @access  Private
+router.post('/me/avatar', protect, upload.single('avatar'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'Please upload an image file' });
+    }
+    const avatarUrl = `/uploads/${req.file.filename}`;
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { avatar: avatarUrl },
+      { new: true }
+    ).select('-password');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
     const obj = user.toObject();
     obj.id = obj._id.toString();
     res.json(obj);

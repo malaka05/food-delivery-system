@@ -81,7 +81,7 @@ function ShopOrdersContent() {
                       ))}
                     </ul>
                     <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between text-sm font-bold text-slate-900">
-                      <span>Total</span><span>${order.totalAmount.toFixed(2)}</span>
+                      <span>Total</span><span>Rs. {order.totalAmount.toFixed(2)}</span>
                     </div>
                   </div>
                   <div className="p-4 bg-slate-50 border-t border-slate-100 mt-auto">

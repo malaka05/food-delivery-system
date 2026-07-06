@@ -58,6 +58,9 @@ export interface Order {
   paymentStatus: 'pending' | 'paid' | 'failed';
   orderStatus: OrderStatus;
   customerLocation: { lat: number; lng: number; address: string };
+  rider?: { id: string; name: string; phone: string };
+  customer?: { id: string; name: string; phone: string };
+  shop?: { id: string; name: string; location: { lat: number; lng: number; address: string } };
   createdAt: string;
   updatedAt: string;
 }

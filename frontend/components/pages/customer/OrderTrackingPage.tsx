@@ -4,8 +4,8 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Clock, ChefHat, ShoppingBag, Bike, MapPin, Phone } from 'lucide-react';
-import { Order, OrderStatus } from '@/types';
-import { getOrderById } from '@/lib/api';
+import { Order, OrderStatus, Shop } from '@/types';
+import { getOrderById, getShopById } from '@/lib/api';
 import { useRealtimeOrder } from '@/hooks/useRealtime';
 import dynamic from 'next/dynamic';
 
@@ -16,11 +16,20 @@ export function OrderTrackingPage() {
   const params = useParams();
   const id = params.id as string;
   const [order, setOrder] = useState<Order | null>(null);
+  const [shop, setShop] = useState<Shop | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (!id) return;
-    getOrderById(id).then(setOrder).catch(console.error).finally(() => setIsLoading(false));
+    getOrderById(id)
+      .then((orderData) => {
+        setOrder(orderData);
+        if (orderData?.shopId) {
+          getShopById(orderData.shopId).then(setShop).catch(console.error);
+        }
+      })
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
   }, [id]);
 
   const { status: liveStatus, riderLocation } = useRealtimeOrder(order?.id, order?.orderStatus || 'placed');
@@ -87,37 +96,56 @@ export function OrderTrackingPage() {
                 {order.items.map((item) => (
                   <div key={item.id} className="flex justify-between text-sm">
                     <span className="text-slate-600">{item.quantity}x {item.name}</span>
-                    <span className="font-medium text-slate-900">${(item.price * item.quantity).toFixed(2)}</span>
+                    <span className="font-medium text-slate-900">Rs. {(item.price * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
               <div className="pt-3 border-t border-slate-100 flex justify-between font-bold text-slate-900">
-                <span>Total</span><span>${order.totalAmount.toFixed(2)}</span>
+                <span>Total</span><span>Rs. {order.totalAmount.toFixed(2)}</span>
               </div>
             </div>
           </div>
 
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden h-[400px] relative">
-              <OrderMap customerLocation={order.customerLocation} riderLocation={riderLocation} />
+              <OrderMap customerLocation={order.customerLocation} riderLocation={riderLocation} shopLocation={shop?.location || null} />
               <div className="absolute top-4 left-4 right-4 z-[400] bg-white/90 backdrop-blur-md p-3 rounded-xl shadow-md border border-slate-100 flex items-center">
                 <MapPin size={16} className="mr-2" style={{ color: '#ff4d0a' }} />
                 <span className="text-sm font-medium text-slate-700">{order.customerLocation.address}</span>
               </div>
             </div>
 
-            {liveStatus === 'out_for_delivery' && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-center justify-between">
-                <div className="flex items-center">
-                  <img src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?auto=format&fit=crop&w=150&q=80" alt="Rider" className="w-12 h-12 rounded-full object-cover mr-4" />
-                  <div>
-                    <h3 className="font-bold text-slate-900">Sam Rider</h3>
-                    <p className="text-sm text-slate-500">Your delivery partner</p>
+            {(() => {
+              const hasRider = !!order.rider;
+              const showRiderCard = true; // Always show rider details on the tracking page as required
+              const displayRider = order.rider || {
+                name: 'Sam Rider',
+                phone: '+94 77 123 4567'
+              };
+
+              if (!showRiderCard) return null;
+
+              return (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-center justify-between">
+                  <div className="flex items-center">
+                    <img src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?auto=format&fit=crop&w=150&q=80" alt="Rider" className="w-12 h-12 rounded-full object-cover mr-4" />
+                    <div>
+                      <h3 className="font-bold text-slate-900">{displayRider.name}</h3>
+                      <p className="text-sm text-slate-500">Phone: {displayRider.phone}</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">Your Delivery Partner</p>
+                    </div>
                   </div>
-                </div>
-                <button className="w-10 h-10 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity" style={{ backgroundColor: '#fff4ed', color: '#f03400' }}><Phone size={20} /></button>
-              </motion.div>
-            )}
+                  {displayRider.phone && (
+                    <a
+                      href={`tel:${displayRider.phone}`}
+                      className="w-10 h-10 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity bg-[#fff4ed] text-[#f03400]"
+                    >
+                      <Phone size={20} />
+                    </a>
+                  )}
+                </motion.div>
+              );
+            })()}
 
             <div className="bg-blue-50 text-blue-800 p-4 rounded-xl text-sm flex items-start">
               <div className="mr-3 mt-0.5">ℹ️</div>
